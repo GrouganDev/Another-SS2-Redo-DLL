@@ -33,7 +33,7 @@ void ReplaceCall_u32(void* call_addr, u32 hook_func_addr){
   // Determine the distance between our new function and the instruction after the CALL in memory
   u32 new_func = hook_func_addr - curr;
 
-  // Set the new distance next to the CALL opcode '0xe9' so that the instruction now goes to our function
+  // Set the new distance next to the CALL opcode '0xe8' so that the instruction now goes to our function
   OverwriteMemory_u32(call_addr, new_func);
 }
 
