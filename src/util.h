@@ -14,5 +14,5 @@ const char *StrFileName(const char *path);              // pointer after the las
 void StrFileBase(char *dst, const char *path, int cap); // file name without extension
 
 // Logging to <dll dir>/SS2CoopLobby.log (and the engine console once it is available).
-void LogInit(void *hModule);
+void LogInit(void *hModule, const char* filepath);
 void Log(const char *fmt, ...);   // wsprintfA format (%d %u %x %s %c), max ~900 chars

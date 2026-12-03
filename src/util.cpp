@@ -75,10 +75,10 @@ static void ModuleDir(void *hModule, char *out, int cap) {
   StrCopy(out, buf, cap);
 }
 
-void LogInit(void *hModule) {
+void LogInit(void *hModule, const char* filename) {
   ModuleDir(hModule, g_dllDir, sizeof(g_dllDir));
   StrCopy(g_logPath, g_dllDir, sizeof(g_logPath));
-  StrCat(g_logPath, "ASS2R_Debug.log", sizeof(g_logPath));
+  StrCat(g_logPath, filename, sizeof(g_logPath));
   void *h = CreateFileA(g_logPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
                         CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
   if (h != INVALID_HANDLE) { CloseHandle(h); g_logOk = 1; }

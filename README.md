@@ -53,7 +53,7 @@ I'll be the first to admit that my knowledge regarding what exactly Beacons are 
 
 If you are changing the name of your module, change both the names of the functions shown above along with the export path in the makefile. 
 
-Also, this module will output debug data to a file with the default name of ``ASS2R_Debug.log``. You can change the name of this file in the ``LogInit`` function found in ``util.cpp``.
+Also, this module will output debug data to a file with the default name of ``ASS2R_Debug.log``. You can change the name of this file in the main startup function.
 
 ## License
 

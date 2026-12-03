@@ -65,7 +65,7 @@ extern "C" __declspec(dllexport) void __cdecl ASS2R_Startup_t(void *resourceFile
   if (g_started) return;
   g_started = true;
 
-  LogInit(g_hModule);
+  LogInit(g_hModule, "ASS2R_Debug.log");
   Log("ASS2R " __DATE__ " " __TIME__ " starting");
 
 
