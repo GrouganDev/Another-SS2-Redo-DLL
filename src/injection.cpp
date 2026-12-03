@@ -77,12 +77,12 @@ bool InjectGame(void) {
 
   // These two hooks get the original functions address by using getProcAddress and saving that address to a value
   // in the Engine struct instance, game_engine.
-  void* hand_grenade_pickup = (void *) (game_engine.get_grenade_item_count);
+  void* hand_grenade_pickup = (game_engine.get_grenade_item_count);
 
   HookFunction(hand_grenade_pickup, &hand_gren_pickup_amount_new);
 
 
-  void* double_weapons = (void *) (game_engine.double_weapon_default_flags);
+  void* double_weapons = (game_engine.double_weapon_default_flags);
   
   HookFunction(double_weapons, &double_weapon_flags_new);
 

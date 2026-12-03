@@ -21,10 +21,10 @@ struct Engine {
 
   // Updated in EngineResolve to contain the memory addresses of the functions which can then be used for hooking
   // Function attributes were determined through analysis with Ghidra
-  long (__thiscall* get_grenade_item_count);
-  u32 (__thiscall* double_weapon_default_flags);
-  int (__thiscall* can_recieve_health);
-  int (__thiscall* can_recieve_armor);
+  void (__thiscall* get_grenade_item_count);
+  void (__thiscall* double_weapon_default_flags);
+  void (__thiscall* can_recieve_health);
+  void (__thiscall* can_recieve_armor);
   void (__cdecl *conLogF)(const char *fmt, ...);
 
   void (__thiscall *on_picked_health);

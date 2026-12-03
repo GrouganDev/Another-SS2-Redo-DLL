@@ -97,13 +97,12 @@ extern "C" __declspec(dllexport) void __cdecl ASS2R_Cleanup(void *resourceFile) 
   Log("ASS2R cleanup");
 }
 
-
-
-// Every hook body is guarded by __try/__except, so that a bug in the mod cannot crash the game.
-// clang implements SEH synchronously: only faults raised inside *calls* made from a __try block are
-// caught, so every hook keeps its risky work in called (non-inlined) functions.
+// Standard entry point for DLLs that gets called whenever one is being loaded 
 extern "C" int __stdcall _DllMainCRTStartup(void *hinst, u32 reason, void *reserved) {
+  // Ignored value without tripping compilers
   (void)reserved;
+
+  // Check to see if the dll is being attatched to our game and update g_hModule to our HINSTANCE for later use
   if (reason == 1 /*DLL_PROCESS_ATTACH*/) g_hModule = hinst;
   return 1;
 }

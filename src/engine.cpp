@@ -52,17 +52,17 @@ bool EngineResolve(void) {
  
   // Get the address of the functions currently and save them to an extern struct for use in 'injection.cpp'
   // The function signatures you see here were obtained via using Ghidra
-  *(void **)&game_engine.conLogF = Sym(C, "Core", "?conLogF@SeriousEngine@@YAXPBDZZ");
+  game_engine.conLogF = (void (__cdecl *)(const char*, ...))Sym(C, "Core", "?conLogF@SeriousEngine@@YAXPBDZZ");
 
-  *(void **)&game_engine.get_grenade_item_count = Sym(G, "Sam2Game", "?GetPickupAmount@CHandGrenadesItemEntity@SeriousEngine@@UAEJXZ");
+  game_engine.get_grenade_item_count = Sym(G, "Sam2Game", "?GetPickupAmount@CHandGrenadesItemEntity@SeriousEngine@@UAEJXZ");
 
-  *(void **)&game_engine.double_weapon_default_flags = Sym(G, "Sam2Game", "?samGetDefaultDoubleWeaponFlags@SeriousEngine@@YA?AW4WeaponFlags@1@XZ");
+  game_engine.double_weapon_default_flags = Sym(G, "Sam2Game", "?samGetDefaultDoubleWeaponFlags@SeriousEngine@@YA?AW4WeaponFlags@1@XZ");
 
-  *(void **)&game_engine.can_recieve_health = Sym(G, "Sam2Game", "?CanReceiveHealth@CPuppetEntity@SeriousEngine@@QAEHJH@Z");
-  *(void **)&game_engine.can_recieve_armor = Sym(G, "Sam2Game", "?CanReceiveArmor@CPuppetEntity@SeriousEngine@@QAEHJH@Z");
+  game_engine.can_recieve_health = Sym(G, "Sam2Game", "?CanReceiveHealth@CPuppetEntity@SeriousEngine@@QAEHJH@Z");
+  game_engine.can_recieve_armor = Sym(G, "Sam2Game", "?CanReceiveArmor@CPuppetEntity@SeriousEngine@@QAEHJH@Z");
   
-  *(void **)&game_engine.on_picked_health = Sym(G, "Sam2Game", "?OnPicked@CHealthItemEntity@SeriousEngine@@UAEXV?$Handle@VCPlayerPuppetEntity@SeriousEngine@@@2@H@Z");
-  *(void **)&game_engine.on_picked_armor = Sym(G, "Sam2Game", "?OnPicked@CArmorItemEntity@SeriousEngine@@UAEXV?$Handle@VCPlayerPuppetEntity@SeriousEngine@@@2@H@Z");
+  game_engine.on_picked_health = Sym(G, "Sam2Game", "?OnPicked@CHealthItemEntity@SeriousEngine@@UAEXV?$Handle@VCPlayerPuppetEntity@SeriousEngine@@@2@H@Z");
+  game_engine.on_picked_armor = Sym(G, "Sam2Game", "?OnPicked@CArmorItemEntity@SeriousEngine@@UAEXV?$Handle@VCPlayerPuppetEntity@SeriousEngine@@@2@H@Z");
 
   return true;
 }
