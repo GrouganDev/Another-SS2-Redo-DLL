@@ -61,5 +61,8 @@ bool EngineResolve(void) {
   *(void **)&game_engine.can_recieve_health = Sym(G, "Sam2Game", "?CanReceiveHealth@CPuppetEntity@SeriousEngine@@QAEHJH@Z");
   *(void **)&game_engine.can_recieve_armor = Sym(G, "Sam2Game", "?CanReceiveArmor@CPuppetEntity@SeriousEngine@@QAEHJH@Z");
   
+  *(void **)&game_engine.on_picked_health = Sym(G, "Sam2Game", "?OnPicked@CHealthItemEntity@SeriousEngine@@UAEXV?$Handle@VCPlayerPuppetEntity@SeriousEngine@@@2@H@Z");
+  *(void **)&game_engine.on_picked_armor = Sym(G, "Sam2Game", "?OnPicked@CArmorItemEntity@SeriousEngine@@UAEXV?$Handle@VCPlayerPuppetEntity@SeriousEngine@@@2@H@Z");
+
   return true;
 }

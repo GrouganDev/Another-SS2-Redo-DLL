@@ -26,6 +26,9 @@ struct Engine {
   int (__thiscall* can_recieve_health);
   int (__thiscall* can_recieve_armor);
   void (__cdecl *conLogF)(const char *fmt, ...);
+
+  void (__thiscall *on_picked_health);
+  void (__thiscall *on_picked_armor);
 };
 extern Engine game_engine;
 
