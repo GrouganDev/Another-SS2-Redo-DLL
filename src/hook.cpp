@@ -2,28 +2,18 @@
 #include "util.h"
 
 void HookFunction(void* original_function_location, void* hook_func){
-  u32 old;
-  
-  // VirtualProtect is required to change memory to a writable state as it is protected at first
-  if (VirtualProtect(original_function_location, 5, PAGE_READWRITE, &old)) {
-
-    // Write a jump command to the beginning of the function
-    *(u8*)original_function_location = 0xE9;
+  // Write a jump command to the beginning of the function
+  OverwriteMemory_u8(original_function_location, 0xE9);
 
 
-    // Calculate the relative position in memory between our hook function and the original function
-    // Adding 5 to the original function location skips including the bytes containing the jump command 
-    // and its 4-byte memory offset in the calculation
-    void* rel = (void*)((int)hook_func - ((int)original_function_location + 5));
+  // Calculate the relative position in memory between our hook function and the original function
+  // Adding 5 to the original function location skips including the bytes containing the jump command 
+  // and its 4-byte memory offset in the calculation
+  u32 rel = (u32)hook_func - ((u32)original_function_location + 5);
 
 
-    // Write our offset for the jump command starting at the byte after the opcode
-    *(u32*)((int)original_function_location + 1) = (u32)rel;
-    
-
-    // Change permissions back to original for safety
-    VirtualProtect(original_function_location, 5, old, &old);
-  }
+  // Write our offset for the jump command starting at the byte after the opcode
+  OverwriteMemory_u32((void*)((int)original_function_location + 1), rel);
 }
 
 void ReplaceCall_u32(void* call_addr, u32 hook_func_addr){
