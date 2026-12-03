@@ -5,25 +5,22 @@ void HookFunction(void* original_function_location, void* hook_func){
   // Write a jump command to the beginning of the function
   OverwriteMemory_u8(original_function_location, 0xE9);
 
-
-  // Calculate the relative position in memory between our hook function and the original function
-  // Adding 5 to the original function location skips including the bytes containing the jump command 
-  // and its 4-byte memory offset in the calculation
-  u32 rel = (u32)hook_func - ((u32)original_function_location + 5);
-
-
-  // Write our offset for the jump command starting at the byte after the opcode
-  OverwriteMemory_u32((void*)((int)original_function_location + 1), rel);
+  // Overwrite the next four bytes to the be the distance between our original instruction 
+  // and our 'hook_func' in memory
+  ReplaceFunctionCallRelativePosition_u32((void*)((int)original_function_location + 1), (u32)hook_func);
 }
 
-void ReplaceCall_u32(void* call_addr, u32 hook_func_addr){
-  // Find what our position is after the call instruction
+void ReplaceFunctionCallRelativePosition_u32(void* call_addr, u32 hook_func_addr){
+  // Find what our position is after the CALL or JMP instruction
+  // When an instruction calculates the position between itself and a function, the call's address
+  // starts at the byte *after* our original instruction
   int curr = (int)call_addr + 4;
 
-  // Determine the distance between our new function and the instruction after the CALL in memory
+  // Determine the distance between our new function and the instruction after the CALL or JMP in memory
   u32 new_func = hook_func_addr - curr;
 
-  // Set the new distance next to the CALL opcode '0xe8' so that the instruction now goes to our function
+  // Set the new distance next to the CALL or JMP opcode, '0xe8' or '0xe9' respectively, so that 
+  // the instruction now goes to our function
   OverwriteMemory_u32(call_addr, new_func);
 }
 

@@ -93,12 +93,12 @@ bool InjectGame(void) {
   // This is good for when you want to run the original function plus some extra logic
   void* get_health = (void *) ((int)game_engine.on_picked_health + 0x28);
 
-  ReplaceCall_u32(get_health, (u32)&canRecieveHealth_New);
+  ReplaceFunctionCallRelativePosition_u32(get_health, (u32)&canRecieveHealth_New);
   
 
   void* get_armor = (void *) ((int)game_engine.on_picked_armor + 0x28);
 
-  ReplaceCall_u32(get_armor, (u32)&canRecieveArmor_New);
+  ReplaceFunctionCallRelativePosition_u32(get_armor, (u32)&canRecieveArmor_New);
 
 
 
