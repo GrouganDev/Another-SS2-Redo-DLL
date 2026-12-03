@@ -17,7 +17,7 @@ static bool g_started;
 // one except slot 0 (the scalar deleting destructor), which lives in the module itself.
 
 
-// This function seems to create a CModuleBeacon object and then "registering" it
+// This function seems to create a CModuleBeacon object and then "register" it
 // I am still not sure what exactly the Beacon does or how this code could be written better
 // Currently, I have taken out and rewrote as much as I could to clean this messy function up
 static bool RegisterBeacon(void *resourceFile) {
