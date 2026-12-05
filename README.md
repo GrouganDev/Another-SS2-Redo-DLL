@@ -32,7 +32,7 @@ The custom dll works to overwrite functions in ``Sam2Game.dll`` by creating hook
 
 ## Building
 
- You must have a GNU system with ``make, LLVM, and LLD`` installed in order to build this project. If you are using Windows, it is highly recommended that you use [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) as your build environment. 
+ You must have a GNU system with ``make, LLVM, and LLD`` installed in order to build this project. If you are using Windows, it is highly recommended that you use [Git Bash](https://git-scm.com/book/en/v2/Appendix-A:-Git-in-Other-Environments-Git-in-Bash) or [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) as your build environment. 
 
   Once your environment is set up, simply run the makefile like you normally would by typing the following into your terminal:
 
