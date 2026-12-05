@@ -2,3 +2,9 @@
 LIBRARY msvcr71.dll
 EXPORTS
 _except_handler3
+malloc
+free
+realloc
+VirtualAlloc
+operator new
+operator delete

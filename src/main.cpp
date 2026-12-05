@@ -1,8 +1,11 @@
 // SS2CoopLobby: Serious Engine 2 module entry points.
 // Loaded by Core.dll when a .mod file lists "SS2CoopLobby" in its MODULES section:
 // LoadLibrary("Bin/SS2CoopLobby.dll"), then SS2CoopLobby_Startup_t(CResourceFile*) is called.
-#include "engine.h"
+#include "engine_util.h"
 #include "util.h"
+#include "hook.h"
+#include "Core.h"
+
 bool InjectGame(void);
 
 static void *g_hModule;
@@ -21,14 +24,14 @@ static bool g_started;
 // I am still not sure what exactly the Beacon does or how this code could be written better
 // Currently, I have taken out and rewrote as much as I could to clean this messy function up
 static bool RegisterBeacon(void *resourceFile) {
-  void *core = GetModuleHandleA("Core.dll");
-  void *eng = GetModuleHandleA("Engine.dll");
+  HMODULE core = GetModuleHandleA("Core.dll");
+  HMODULE eng = GetModuleHandleA("Engine.dll");
   if (!core || !eng || !resourceFile) return false;
 
   typedef void (__thiscall *TypeOf_t)(void *self, void *safeDataType);
-  typedef void *(__cdecl *MemNew_t)(i32 size, void *dataType);
+  typedef void *(__cdecl *MemNew_t)(int32_t size, void *dataType);
   typedef void (__thiscall *Ctor_t)(void *self);
-  typedef void (__thiscall *Register_t)(void *rf, i32 id, const char *name, void *res);
+  typedef void (__thiscall *Register_t)(void *rf, int32_t id, const char *name, void *res);
 
   TypeOf_t typeOf = (TypeOf_t)GetProcAddress(core, "??5CModuleBeacon@SeriousEngine@@QAEXAAVCSafeDataType@1@@Z");
   MemNew_t memNew = (MemNew_t)GetProcAddress(core, "?memNewRC_internal@SeriousEngine@@YAPAXJPAVCDataType@1@@Z");
@@ -39,13 +42,13 @@ static bool RegisterBeacon(void *resourceFile) {
     Log("ERROR: module beacon symbols not found");
     return false;
   }
-  
+
   // We seem to create a "dummy" Beacon object which we then use to tell memNew to allocate 0x30 bytes for
   // this object type (I think that's what's going on at least)
-  u32 safeDataType = 0;
+  uint32_t safeDataType = 0;
 
   // same call as the stock modules: yields the CModuleBeacon data type
-  typeOf(0, &safeDataType);   
+  typeOf(0, &safeDataType);
   void *beacon = memNew(0x30, (void *)safeDataType);
 
   if (!beacon) return false;
@@ -94,11 +97,20 @@ extern "C" __declspec(dllexport) void __cdecl ASS2R_Startup_t(void *resourceFile
 // Replace 'ASS2R' with whatever the name of your module is
 extern "C" __declspec(dllexport) void __cdecl ASS2R_Cleanup(void *resourceFile) {
   (void)resourceFile;
+
+  for (int i = 0; i < Trampoline::NumHooks; ++i) {
+    free(Trampoline::InstructionReserve[i]);
+  }
+
+
+  free(Trampoline::InstructionReserve);
+  free(Trampoline::FunctionAddresses);
+
   Log("ASS2R cleanup");
 }
 
 // Standard entry point for DLLs that gets called whenever one is being loaded 
-extern "C" int __stdcall _DllMainCRTStartup(void *hinst, u32 reason, void *reserved) {
+extern "C" int __stdcall _DllMainCRTStartup(void *hinst, uint32_t reason, void *reserved) {
   // Ignored value without tripping compilers
   (void)reserved;
 

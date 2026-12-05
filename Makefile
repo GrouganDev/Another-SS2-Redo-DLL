@@ -1,32 +1,31 @@
-# Builds the three files to copy into the game folder, in the game's own layout:
-#   out/Bin/<YOUR DLL NAME>.dll      the mod (Win32 DLL, no CRT, no Windows SDK)
+# Builds the module files to copy into the game folder, in the game's own layout:
+#   out/Bin/<YOUR DLL NAME>.dll
 #
-# Requirements: GNU make, clang, lld-link, llvm-dlltool and llvm-objdump (known to work with LLVM 21
-# and 23).
-# Nothing from the game is needed: the mod looks up the game's functions when the game loads it.
+# Requirements: MinGW32 (mingw-w64-i686-gcc) make, clang, lld-link, llvm-dlltool and llvm-objdump (known to work with LLVM 21
+# and 23). This setup is made for Windows and gives access to standard libraries, unlike the GNU branch
 
-CLANG   ?= clang
-LLD     ?= lld-link
-DLLTOOL ?= llvm-dlltool
-OBJDUMP ?= llvm-objdump
-
+CXX ?= g++
 OUT := out
 OBJ := $(OUT)/obj
 
 # Change the name of your module file HERE
 DLL := $(OUT)/Bin/ASS2R.dll
 
-SRCS := $(wildcard src/*.cpp)
-HDRS := $(wildcard src/*.h)
-OBJS := $(SRCS:src/%.cpp=$(OBJ)/%.obj)
-LIBS := $(OBJ)/kernel32.lib $(OBJ)/user32.lib $(OBJ)/msvcr71.lib
+SRCS := $(wildcard src/*.cpp) $(wildcard lib/*.cpp)
+HDRS := $(wildcard src/*.h) $(wildcard lib/*.h)
+LIB := $(wildcard lib/*.lib)
 
-# -mno-stack-arg-probe: there is no CRT, hence no __chkstk (see the check after linking).
-CXXFLAGS := --target=i686-pc-windows-msvc -O2 -msse2 -ffreestanding -fms-extensions \
-            -fno-exceptions -fno-rtti -fno-stack-protector -fno-builtin -mno-stack-arg-probe \
-            -Wall -Wno-unused-function -Wno-missing-braces
-LDFLAGS  := /dll /nodefaultlib /noimplib /entry:_DllMainCRTStartup /subsystem:windows,5.01 \
-            /safeseh:no
+OBJS := $(SRCS:src/%.cpp=$(OBJ)/%.obj)
+
+CXXFLAGS := -m32 -O2 -msse2 -Wall -std=c++23
+CFLAGS   := -m32 -O2 -Wall -msse2
+
+CXXFLAGS += -I./lib
+
+LDFLAGS  := -m32 -shared -static-libstdc++ -static-libgcc -mwindows \
+            -Wl,--exclude-all-symbols \
+            -lkernel32 -luser32 \
+
 
 .PHONY: all clean
 .DELETE_ON_ERROR:
@@ -34,21 +33,12 @@ LDFLAGS  := /dll /nodefaultlib /noimplib /entry:_DllMainCRTStartup /subsystem:wi
 all: $(DLL)
 
 $(OBJ)/%.obj: src/%.cpp $(HDRS) | $(OBJ)
-	$(CLANG) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-# Import libraries made from the lists in def/: names only, no code.
-$(OBJ)/%.lib: def/%.def | $(OBJ)
-	$(DLLTOOL) -k -m i386 -d $< -l $@
+$(DLL): $(OBJS) $(LIB) | $(OUT)/Bin
+	$(CXX) $(LDFLAGS) -o $@ $(OBJS) $(LIB)
 
-# Without stack probes, a stack frame of 4 KiB or more could skip the stack's guard page and crash
-# on Windows: such frames are refused (and the build fails if the disassembly cannot be made).
-$(DLL): $(OBJS) $(LIBS) | $(OUT)/Bin
-	$(LLD) $(LDFLAGS) /out:$@ $(OBJS) $(LIBS)
-	@asm=$$($(OBJDUMP) -d --no-show-raw-insn $@) || exit 1; \
-	if printf '%s\n' "$$asm" | grep -qiE 'subl?[[:space:]]+\$$0x[0-9a-f]{4,},[[:space:]]*%esp'; then \
-	  echo "error: stack frame of 4 KiB or more in $@" >&2; exit 1; fi
-
-$(OUT)/Bin $(OUT)/Content $(OBJ):
+$(OUT)/Bin $(OBJ):
 	mkdir -p $@
 
 clean:

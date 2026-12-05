@@ -3,16 +3,17 @@
 
 // The compiler may emit calls to these even with -ffreestanding.
 extern "C" void *memset(void *dst, int c, unsigned int n) {
-  u8 *d = (u8 *)dst;
-  while (n--) *d++ = (u8)c;
+  uint8_t *d = (uint8_t *)dst;
+  while (n--) *d++ = (uint8_t)c;
   return dst;
 }
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n) {
-  u8 *d = (u8 *)dst;
-  const u8 *s = (const u8 *)src;
+  uint8_t *d = (uint8_t *)dst;
+  const uint8_t *s = (const uint8_t *)src;
   while (n--) *d++ = *s++;
   return dst;
 }
+
 // Floating point marker required by the MSVC ABI when floats are used.
 extern "C" int _fltused = 0;
 
@@ -26,11 +27,11 @@ int StrCmp(const char *a, const char *b) {
   if (!a) a = "";
   if (!b) b = "";
   while (*a && *a == *b) { a++; b++; }
-  return (u8)*a - (u8)*b;
+  return (uint8_t)*a - (uint8_t)*b;
 }
 int StrNCmp(const char *a, const char *b, int n) {
   for (int i = 0; i < n; i++) {
-    if (a[i] != b[i]) return (u8)a[i] - (u8)b[i];
+    if (a[i] != b[i]) return (uint8_t)a[i] - (uint8_t)b[i];
     if (!a[i]) return 0;
   }
   return 0;
@@ -66,7 +67,7 @@ static int  g_logOk = 0;
 
 static void ModuleDir(void *hModule, char *out, int cap) {
   char buf[300];
-  u32 n = GetModuleFileNameA(hModule, buf, sizeof(buf));
+  uint32_t n = GetModuleFileNameA((HMODULE)hModule, buf, sizeof(buf));
   if (n == 0 || n >= sizeof(buf)) { StrCopy(out, ".\\", cap); return; }
   int cut = 0;
   for (int i = 0; buf[i]; i++)
@@ -81,7 +82,7 @@ void LogInit(void *hModule, const char* filename) {
   StrCat(g_logPath, filename, sizeof(g_logPath));
   void *h = CreateFileA(g_logPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
                         CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
-  if (h != INVALID_HANDLE) { CloseHandle(h); g_logOk = 1; }
+  if (h != INVALID_HANDLE_VALUE) { CloseHandle(h); g_logOk = 1; }
 }
 
 // Engine console hook-up (set by engine.cpp once symbols are resolved).
@@ -93,11 +94,11 @@ void Log(const char *fmt, ...) {
   va_list ap;
   va_start(ap, fmt);
   // Forward up to 12 dword args to wsprintfA (all our arguments are ints or pointers).
-  u32 a[12];
-  for (int i = 0; i < 12; i++) a[i] = va_arg(ap, u32);
+  uint32_t a[12];
+  for (int i = 0; i < 12; i++) a[i] = va_arg(ap, uint32_t);
   va_end(ap);
   wsprintfA(msg, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11]);
-  SYSTEMTIME_ st;
+  SYSTEMTIME st;
   GetLocalTime(&st);
   wsprintfA(line, "[%02d:%02d:%02d.%03d] %s\r\n", st.wHour, st.wMinute, st.wSecond,
             st.wMilliseconds, msg);
@@ -105,10 +106,10 @@ void Log(const char *fmt, ...) {
   if (g_logOk) {
     void *h = CreateFileA(g_logPath, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
                           OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
-    if (h != INVALID_HANDLE) {
-      u32 w;
+    if (h != INVALID_HANDLE_VALUE) {
+      uint32_t w;
       SetFilePointer(h, 0, 0, FILE_END);
-      WriteFile(h, line, StrLen(line), &w, 0);
+      WriteFile(h, line, StrLen(line), LPDWORD(&w), 0);
       CloseHandle(h);
     }
   }

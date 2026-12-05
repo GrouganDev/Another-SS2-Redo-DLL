@@ -2,3 +2,9 @@
 make_dll.sh
 /src/Backup
 /.vscode
+.idea/workspace.xml
+.idea/editor.xml
+/.idea
+make_dll_32.sh
+make_dll_32.sh
+make_dll_32_clean.sh
