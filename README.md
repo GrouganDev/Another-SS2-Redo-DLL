@@ -65,7 +65,7 @@ The custom dll works to overwrite functions in ``Sam2Game.dll`` by creating hook
 
 ## Building
 
- You must have [MSYS2](https://www.msys2.org/) installed and set up with MINGW32 set up with  ``make, LLVM, and LLD`` in order to build this project. Originally, this project was set up to build in a GNU environment, but it was isolated from all standard libraries. I have preserved that version of the repo in the ``Legacy-GNU`` branch if you wish to use that version.
+ You must have [MSYS2](https://www.msys2.org/) installed and set up with MINGW32 and  ``make, LLVM, and LLD`` in order to build this project. Originally, this project was set up to build in a GNU environment, but it was isolated from all standard libraries. I have preserved that version of the repo in the ``Legacy-GNU`` branch if you wish to use that version.
 
 To set up MINGW32, run the following command in your MSYS2 MINGW64 command line:
 ```
