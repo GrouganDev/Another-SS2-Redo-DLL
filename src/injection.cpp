@@ -43,7 +43,7 @@ int checkPickup(void* this_entity, long pickup_amount, int amount_offset,
   return 0;
 }
 
-
+/*
 int __thiscall canRecieveHealth_New(void* this_entity, long pickup_amount, int unknown){
   uint8_t *b = game_engine.gameBase;
 
@@ -63,11 +63,24 @@ int __thiscall canRecieveHealth_New(void* this_entity, long pickup_amount, int u
 
   return valid && valid_with_cap;
 }
+*/
+
+
+int __thiscall canRecieveHealth_New(void* this_entity, long pickup_amount, int unknown){
+  uint8_t *b = game_engine.gameBase;
+
+  auto original_func = reinterpret_cast<original_check_health_and_armor>(game_engine.can_recieve_health);
+
+  int valid = original_func(this_entity, pickup_amount, unknown);
+  int valid_with_cap = checkPickup(this_entity, pickup_amount, 0x488, 5, 100);
+
+  return valid && valid_with_cap;
+}
 
 
 int __thiscall canRecieveArmor_New(void* this_entity, long pickup_amount, int unknown){
   uint8_t *b = game_engine.gameBase;
-  auto original_func = reinterpret_cast<original_check_health_and_armor>(b + 0x07f670);
+  auto original_func = reinterpret_cast<original_check_health_and_armor>(game_engine.can_recieve_armor);
 
   int valid = original_func(this_entity, pickup_amount, unknown);
   int valid_with_cap = checkPickup(this_entity, pickup_amount, 0x48c, 5, 101);
@@ -101,15 +114,16 @@ bool InjectGame(void) {
   // These two hooks instead replace the offset of whatever function was calling it, allowing for our own code to run
   // while not changing the original function that we wished to use
   // This is good for when you want to run the original function plus some extra logic
-  /*
   void* get_health = (void *) ((int)game_engine.on_picked_health + 0x28);
 
-  ReplaceFunctionCallRelativePosition_u32(get_health, (u32)&canRecieveHealth_New);
-  */
+  ReplaceFunctionCallRelativePosition_u32(get_health, (uint32_t)&canRecieveHealth_New);
 
+
+  /*
   void* get_health = (game_engine.can_recieve_health);
 
   HookFunction(get_health, (void*)&canRecieveHealth_New);
+  */
 
 
   void* get_armor = (void *) ((int)game_engine.on_picked_armor + 0x28);

@@ -1,35 +1,18 @@
 #include "hook.h"
 
-size_t get_hook_size(void* target) {
-  size_t total = 0;
-  while (total < 5) {
-    size_t len = ldisasm((const uint8_t*)target + total, true); // true = x64
-    if (len == 0) break; // invalid instruction
-    total += len;
-  }
-  return total;
-}
-
 void HookFunction(void* original_function_location, void* hook_func){
   // Write a jump command to the beginning of the function
 
   if (Trampoline::FunctionAddresses == nullptr) {
     Trampoline::FunctionAddresses = (uint32_t*)malloc(sizeof(uint32_t));
-    Trampoline::InstructionReserve = (uint8_t**)malloc(sizeof(ByteArray));
+    Trampoline::InstructionReserve = (uint8_t**)malloc(sizeof(uint8_t*));
   }
   else {
     Trampoline::FunctionAddresses = (uint32_t*)realloc(Trampoline::FunctionAddresses,sizeof(uint32_t) * (Trampoline::NumHooks + 1));
-    Trampoline::InstructionReserve = (uint8_t**)realloc(Trampoline::InstructionReserve, sizeof(ByteArray) * (Trampoline::NumHooks + 1));
+    Trampoline::InstructionReserve = (uint8_t**)realloc(Trampoline::InstructionReserve, sizeof(uint8_t*) * (Trampoline::NumHooks + 1));
   }
 
-  //int hook_size = get_hook_size(original_function_location);
-
   int hook_size = 5;
-  //ByteArray b_arr = ByteArray(hook_size);
-
-  //auto test = new ByteArray(5);
-
-  //delete test;
 
   uint8_t* b_arr = (uint8_t*)malloc(hook_size);
   b_arr[0] = OverwriteMemory_u8(original_function_location, 0xE9);

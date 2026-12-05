@@ -2,39 +2,6 @@
 #pragma once
 #include <windows.h>
 #include "util.h"
-#include "ldisasm.h"
-
-
-struct ByteArray {
-  uint8_t* arr;
-  size_t size;
-
-  ByteArray(int n) {
-    arr = (uint8_t*)malloc(n);
-    size = n;
-  }
-
-  ~ByteArray() {
-    free(arr);
-  }
-
-  uint8_t& operator[](int index) {
-    return arr[index];
-  }
-
-  bool operator!=(const ByteArray& other) const {
-    return arr != other.arr || size != other.size;
-  }
-
-  ByteArray& operator=(const ByteArray& other) {
-    if (*this != other) {
-      this->arr = other.arr;
-      this->size = other.size;
-    }
-
-    return *this;
-  }
-};
 
 namespace Trampoline {
   static uint8_t** InstructionReserve = nullptr;
