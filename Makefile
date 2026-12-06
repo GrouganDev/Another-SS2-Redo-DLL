@@ -7,6 +7,7 @@
 
 ifeq ($(OS),Windows_NT)
 	#Windows
+
     #Default: C:\Program Files\Microsoft Visual Studio\<YEAR>\Community\VC\Tools\MSVC\<VERSION_NUM>
     MSVC := C:/PROGRA~1/MICROS~3/2022/COMMUN~1/VC/Tools/MSVC/1444~1.352
 
@@ -34,6 +35,8 @@ ifeq ($(OS),Windows_NT)
    	CLANG   ?= clang
     OBJDUMP ?= llvm-objdump
 else
+	#Linux
+
     # If your xwin installation is elsewhere, change this path
     XWIN := $(HOME)/xwin
 
