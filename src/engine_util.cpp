@@ -65,5 +65,8 @@ bool EngineResolve(void) {
   game_engine.on_picked_health = Sym(G, "Sam2Game", "?OnPicked@CHealthItemEntity@SeriousEngine@@UAEXV?$Handle@VCPlayerPuppetEntity@SeriousEngine@@@2@H@Z");
   game_engine.on_picked_armor = Sym(G, "Sam2Game", "?OnPicked@CArmorItemEntity@SeriousEngine@@UAEXV?$Handle@VCPlayerPuppetEntity@SeriousEngine@@@2@H@Z");
 
+  game_engine.get_auto_shotgun_name = Sym(G, "Sam2Game", "?GetName@CAutoShotgunItemEntity@SeriousEngine@@UAE?AVCString@2@XZ");
+  game_engine.get_uzi_name = Sym(G, "Sam2Game", "?GetName@CUziItemEntity@SeriousEngine@@UAE?AVCString@2@XZ");
+
   return true;
 }

@@ -27,15 +27,13 @@ static bool RegisterBeacon(void *resourceFile) {
   HMODULE eng = GetModuleHandleA("Engine.dll");
   if (!core || !eng || !resourceFile) return false;
 
-  typedef void (__thiscall *TypeOf_t)(void *self, void *safeDataType);
   typedef void (__thiscall *Ctor_t)(void *self);
   typedef void (__thiscall *Register_t)(void *rf, i32 id, const char *name, void *res);
 
-  TypeOf_t typeOf = (TypeOf_t)GetProcAddress(core, "??5CModuleBeacon@SeriousEngine@@QAEXAAVCSafeDataType@1@@Z");
   Ctor_t ctor = (Ctor_t)GetProcAddress(core, "??0CModuleBeacon@SeriousEngine@@QAE@XZ");
   Register_t reg = (Register_t)GetProcAddress(core, "?RegisterModuleResource@CResourceFile@SeriousEngine@@QAEXJPBDPAVCResource@2@@Z");
 
-  if (!typeOf || !ctor || !reg) {
+  if (!ctor || !reg) {
     Log("ERROR: module beacon symbols not found");
     return false;
   }

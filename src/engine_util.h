@@ -30,6 +30,9 @@ struct Engine {
 
   void (__thiscall *on_picked_health);
   void (__thiscall *on_picked_armor);
+
+  void (__thiscall *get_auto_shotgun_name);
+  void (__thiscall *get_uzi_name);
 };
 extern Engine game_engine;
 

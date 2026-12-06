@@ -105,7 +105,7 @@ bool InjectGame(void) {
   // Because we are changing a specific set of bytes in the module rather than hooking a function, you may
   // prefer to use gameBase plus an offset here
   // Either method works, you can choose what you'd rather do
-  void* uzi_name = (void *) (b + UZI_NAME_PUSHED_LOCATION);
+  void* uzi_name = (void *) ((u32)game_engine.get_uzi_name + 6);
   
   u32 new_uzi_name = (u32)tommygun_name;
 
@@ -114,7 +114,7 @@ bool InjectGame(void) {
 
 
 
-  void* shotgun_name = (void *) (b + SHOTGUN_NAME_PUSHED_LOCATION);
+  void* shotgun_name = (void *) ((u32)game_engine.get_auto_shotgun_name + 6);
   
   u32 new_shotgun_name = (u32)single_shotgun_name;
 
