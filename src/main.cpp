@@ -23,18 +23,7 @@ static bool g_started;
 // I am still not sure what exactly the Beacon does or how this code could be written better
 // Currently, I have taken out and rewrote as much as I could to clean this messy function up
 static bool RegisterBeacon(SeriousEngine::CResourceFile *resourceFile) {
-  HMODULE core = GetModuleHandleA("Core.dll");
-  if (!core || !resourceFile) return false;
-
-  typedef void (__thiscall *Register_t)(void *rf, i32 id, const char *name, void *res);
-
-  //Ctor_t ctor = (Ctor_t)GetProcAddress(core, "??0CModuleBeacon@SeriousEngine@@QAE@XZ");
-  Register_t reg = (Register_t)GetProcAddress(core, "?RegisterModuleResource@CResourceFile@SeriousEngine@@QAEXJPBDPAVCResource@2@@Z");
-
-  if (!reg) {
-    Log("ERROR: module beacon symbols not found");
-    return false;
-  }
+  if (!resourceFile) return false;
 
   // Allocate memory in a method specific for the engine
   // Using 'new' or 'malloc' instead will cause the engine to be unable to deallocate the beacon
@@ -45,13 +34,9 @@ static bool RegisterBeacon(SeriousEngine::CResourceFile *resourceFile) {
   // Run the default CModuleBeacon constructor on this pointer
   new (beacon) SeriousEngine::CModuleBeacon();
 
-
-  // Despite having defined CResourceModule in Core.h, the register
-  // function is not virtual, so we must still use GetProcAddress to call it
-
   // Note: The 1000 here appears to be an ID of some kind
   // If you are running multiple modules, change the ID to all be unique values to avoid any problems with the engine
-  reg(resourceFile, 1000, "Beacon", beacon);
+  resourceFile->RegisterModuleResource(1000, "Beacon", (SeriousEngine::CResource*)beacon);
   return true;
 }
 

@@ -69,6 +69,8 @@ public:
 	virtual class CSmartObject* AcquireReplacement();
 	virtual CDataType* mdGetDataType();
 
+	void RegisterModuleResource(long, const char*, CResource*);
+
 	int unknown_padding[17];
 };
 }
