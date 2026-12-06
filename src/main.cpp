@@ -22,18 +22,16 @@ static bool g_started;
 // This function seems to create a CModuleBeacon object and then "register" it
 // I am still not sure what exactly the Beacon does or how this code could be written better
 // Currently, I have taken out and rewrote as much as I could to clean this messy function up
-static bool RegisterBeacon(void *resourceFile) {
+static bool RegisterBeacon(SeriousEngine::CResourceFile *resourceFile) {
   HMODULE core = GetModuleHandleA("Core.dll");
-  HMODULE eng = GetModuleHandleA("Engine.dll");
-  if (!core || !eng || !resourceFile) return false;
+  if (!core || !resourceFile) return false;
 
-  typedef void (__thiscall *Ctor_t)(void *self);
   typedef void (__thiscall *Register_t)(void *rf, i32 id, const char *name, void *res);
 
-  Ctor_t ctor = (Ctor_t)GetProcAddress(core, "??0CModuleBeacon@SeriousEngine@@QAE@XZ");
+  //Ctor_t ctor = (Ctor_t)GetProcAddress(core, "??0CModuleBeacon@SeriousEngine@@QAE@XZ");
   Register_t reg = (Register_t)GetProcAddress(core, "?RegisterModuleResource@CResourceFile@SeriousEngine@@QAEXJPBDPAVCResource@2@@Z");
 
-  if (!ctor || !reg) {
+  if (!reg) {
     Log("ERROR: module beacon symbols not found");
     return false;
   }
@@ -45,11 +43,11 @@ static bool RegisterBeacon(void *resourceFile) {
   if (!beacon) return false;
 
   // Run the default CModuleBeacon constructor on this pointer
+  new (beacon) SeriousEngine::CModuleBeacon();
 
-  // While I could declare CModuleBeacon in Core.h and run its constructor, it
-  // requires adding 'padding' to its subclasses in a manner that I believe is
-  // not very nice and likely unsafe
-  ctor(beacon);
+
+  // Despite having defined CResourceModule in Core.h, the register
+  // function is not virtual, so we must still use GetProcAddress to call it
 
   // Note: The 1000 here appears to be an ID of some kind
   // If you are running multiple modules, change the ID to all be unique values to avoid any problems with the engine
@@ -59,7 +57,7 @@ static bool RegisterBeacon(void *resourceFile) {
 
 
 // Replace 'ASS2R' with whatever the name of your module is
-extern "C" __declspec(dllexport) void __cdecl ASS2R_Startup_t(void *resourceFile) {
+extern "C" __declspec(dllexport) void __cdecl ASS2R_Startup_t(SeriousEngine::CResourceFile *resourceFile) {
   if (g_started) return;
   g_started = true;
 
@@ -90,7 +88,7 @@ extern "C" __declspec(dllexport) void __cdecl ASS2R_Startup_t(void *resourceFile
 }
 
 // Replace 'ASS2R' with whatever the name of your module is
-extern "C" __declspec(dllexport) void __cdecl ASS2R_Cleanup(void *resourceFile) {
+extern "C" __declspec(dllexport) void __cdecl ASS2R_Cleanup(SeriousEngine::CResourceFile *resourceFile) {
   (void)resourceFile;
   Log("ASS2R cleanup");
 }

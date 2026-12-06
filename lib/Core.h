@@ -14,7 +14,6 @@ namespace SeriousEngine
 // to do with them
 
 // Example is built from flashintv's Sam2_DirectConnections repo
-/*
 class CDataType;
 
 class CObject
@@ -36,8 +35,7 @@ public:
 
 	// Pure Padding to make sure CModuleBeacon is of size 0x30
 	// I kinda hate it lmao
-	int field_04;
-	int field_08;
+	int unknown_padding[2];
 };
 
 class CResource : public CSmartObject
@@ -55,15 +53,7 @@ public:
 
 	// Pure Padding to make sure CModuleBeacon is of size 0x30
 	// I kinda hate it lmao
-	int field_0c;
-	int field_10;
-	int field_14;
-	int field_18;
-	int field_1c;
-	int field_20;
-	int field_24;
-	int field_28;
-	int field_2c;
+	int unknown_padding[9];
 };
 
 class CModuleBeacon : public CResource {
@@ -71,5 +61,14 @@ public:
 	virtual ~CModuleBeacon();
 	virtual CDataType* mdGetDataType();
 };
-*/
+
+class CResourceFile {
+public:
+	virtual ~CResourceFile();
+	virtual void Finalize_t(class CResourceFile*, enum EPlatform, char*);
+	virtual class CSmartObject* AcquireReplacement();
+	virtual CDataType* mdGetDataType();
+
+	int unknown_padding[17];
+};
 }
