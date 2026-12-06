@@ -65,7 +65,7 @@ The custom dll works to overwrite functions in ``Sam2Game.dll`` by creating hook
 
 ## Building
 
-  
+Note: This version of the repo requires more steps to get a working build environment. The original version of this project was completely self-contained and used no external libraries. If you wish to use that version, it has been preserved in the ``GNU-Legacy`` brach.
 
 You must have a GNU system with ``make, LLVM, and LLD`` installed in order to build this project. If you are using Windows, it is highly recommended that you use [Git Bash](https://git-scm.com/book/en/v2/Appendix-A:-Git-in-Other-Environments-Git-in-Bash) or [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) as your build environment. If you are using Windows, make sure that the paths to ``Visual Studio and Windows Kits`` matches what is in the makefile. If you are using Linux or WSL, you will need to have [xwin](https://github.com/Jake-Shadle/xwin) and [llvm-21](https://apt.llvm.org/llvm.sh) or above installed.
 
