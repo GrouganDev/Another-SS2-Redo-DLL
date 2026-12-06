@@ -1,6 +1,7 @@
 // Code patching helpers (x86).
 #pragma once
-#include "win32.h"
+#include <windows.h>
+#include "util.h"
 
 // Create a hook from the beginning of one function to another through a jump command
 void HookFunction(void* original_function_location, void* hook_func);

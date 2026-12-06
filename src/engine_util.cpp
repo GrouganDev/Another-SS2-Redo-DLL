@@ -1,11 +1,12 @@
-#include "engine.h"
+#include "engine_util.h"
 #include "util.h"
+#include "Core.h"
 
 Engine game_engine;
 extern void (*g_consoleSink)(const char *line);
 
 static void ConsoleSink(const char *line) {
-  if (game_engine.conLogF) game_engine.conLogF(line);
+  SeriousEngine::conLogF(const_cast<char*>(line));
 }
 
 static u32 PeTimestamp(void *mod) {
@@ -16,7 +17,7 @@ static u32 PeTimestamp(void *mod) {
 
 static bool g_resolveOk = true;
 static void *Sym(void *mod, const char *dll, const char *name) {
-  void *p = GetProcAddress(mod, name);
+  void *p = GetProcAddress((HMODULE)mod, name);
   if (!p) {
     Log("ERROR: symbol not found in %s: %s", dll, name);
     g_resolveOk = false;

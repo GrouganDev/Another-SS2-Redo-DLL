@@ -2,3 +2,7 @@
 make_dll.sh
 /src/Backup
 /.vscode
+/.idea
+make_dll_32.sh
+make_dll_32_clean.sh
+src/Makefile

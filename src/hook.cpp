@@ -26,7 +26,7 @@ void ReplaceFunctionCallRelativePosition_u32(void* call_addr, u32 hook_func_addr
 
 
 void OverwriteMemory_u32(void* location, u32 bytes) {
-  u32 old;
+  DWORD old;
 
   if (VirtualProtect(location, 4, PAGE_READWRITE, &old)) {
     *(u32*)(location) = bytes;
@@ -38,7 +38,7 @@ void OverwriteMemory_u32(void* location, u32 bytes) {
 
 
 void OverwriteMemory_u16(void* location, u16 bytes){
-  u32 old;
+  DWORD old;
 
   if (VirtualProtect(location, 2, PAGE_READWRITE, &old)) {
     *(u16*)(location) = bytes;
@@ -49,7 +49,7 @@ void OverwriteMemory_u16(void* location, u16 bytes){
 
 
 void OverwriteMemory_u8(void* location, u8 bytes){
-  u32 old;
+  DWORD old;
 
   if (VirtualProtect(location, 1, PAGE_READWRITE, &old)) {
     *(u8*)(location) = bytes;

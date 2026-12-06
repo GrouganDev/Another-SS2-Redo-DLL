@@ -1,13 +1,15 @@
 // SS2CoopLobby: Serious Engine 2 module entry points.
 // Loaded by Core.dll when a .mod file lists "SS2CoopLobby" in its MODULES section:
 // LoadLibrary("Bin/SS2CoopLobby.dll"), then SS2CoopLobby_Startup_t(CResourceFile*) is called.
-#include "engine.h"
+#include "engine_util.h"
 #include "util.h"
+#include <windows.h>
+#include "Core.h"
+#include <new>
 bool InjectGame(void);
 
 static void *g_hModule;
 static bool g_started;
-
 
 
 // ---------------------------------------------------------------------------------------------
@@ -21,36 +23,34 @@ static bool g_started;
 // I am still not sure what exactly the Beacon does or how this code could be written better
 // Currently, I have taken out and rewrote as much as I could to clean this messy function up
 static bool RegisterBeacon(void *resourceFile) {
-  void *core = GetModuleHandleA("Core.dll");
-  void *eng = GetModuleHandleA("Engine.dll");
+  HMODULE core = GetModuleHandleA("Core.dll");
+  HMODULE eng = GetModuleHandleA("Engine.dll");
   if (!core || !eng || !resourceFile) return false;
 
   typedef void (__thiscall *TypeOf_t)(void *self, void *safeDataType);
-  typedef void *(__cdecl *MemNew_t)(i32 size, void *dataType);
   typedef void (__thiscall *Ctor_t)(void *self);
   typedef void (__thiscall *Register_t)(void *rf, i32 id, const char *name, void *res);
 
   TypeOf_t typeOf = (TypeOf_t)GetProcAddress(core, "??5CModuleBeacon@SeriousEngine@@QAEXAAVCSafeDataType@1@@Z");
-  MemNew_t memNew = (MemNew_t)GetProcAddress(core, "?memNewRC_internal@SeriousEngine@@YAPAXJPAVCDataType@1@@Z");
   Ctor_t ctor = (Ctor_t)GetProcAddress(core, "??0CModuleBeacon@SeriousEngine@@QAE@XZ");
   Register_t reg = (Register_t)GetProcAddress(core, "?RegisterModuleResource@CResourceFile@SeriousEngine@@QAEXJPBDPAVCResource@2@@Z");
 
-  if (!typeOf || !memNew || !ctor || !reg) {
+  if (!typeOf || !ctor || !reg) {
     Log("ERROR: module beacon symbols not found");
     return false;
   }
-  
-  // We seem to create a "dummy" Beacon object which we then use to tell memNew to allocate 0x30 bytes for
-  // this object type (I think that's what's going on at least)
-  u32 safeDataType = 0;
 
-  // same call as the stock modules: yields the CModuleBeacon data type
-  typeOf(0, &safeDataType);   
-  void *beacon = memNew(0x30, (void *)safeDataType);
+  // Allocate memory in a method specific for the engine
+  // Using 'new' or 'malloc' instead will cause the engine to be unable to deallocate the beacon
+  void *beacon = SeriousEngine::memNewRC_internal(0x30, nullptr);
 
   if (!beacon) return false;
 
-  // Run the default CModuleBeacon constructor on this empty object
+  // Run the default CModuleBeacon constructor on this pointer
+
+  // While I could declare CModuleBeacon in Core.h and run its constructor, it
+  // requires adding 'padding' to its subclasses in a manner that I believe is
+  // not very nice and likely unsafe
   ctor(beacon);
 
   // Note: The 1000 here appears to be an ID of some kind

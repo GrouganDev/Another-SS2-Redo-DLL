@@ -1,7 +1,8 @@
 // Serious Engine 2 / Serious Sam 2 v2.224 (Steam build 24849618, 2026) bindings.
 // Every address below was recovered by reverse engineering and is checked at startup.
 #pragma once
-#include "win32.h"
+#include <windows.h>
+#include "util.h"
 
 // PE TimeDateStamp of the supported build (checked at startup).
 #define SAM2GAME_TIMESTAMP 1772656946u
