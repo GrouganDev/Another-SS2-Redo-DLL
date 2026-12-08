@@ -9,11 +9,11 @@ long __thiscall hand_gren_pickup_amount_new(void *item) {
 
 
 SeriousEngine::CString __thiscall get_shotgun_name_new(SeriousEngine::CAutoShotgunItemEntity* this_entity) {
-  return SeriousEngine::CString(SeriousEngine::strTranslate("ETRSUziItem.Name=Single Shotgun"));
+  return SeriousEngine::CString("Single Shotgun");
 }
 
 SeriousEngine::CString __thiscall get_uzi_name_new(SeriousEngine::CUziItemEntity* this_entity) {
-  return SeriousEngine::CString(SeriousEngine::strTranslate("ETRSUziItem.Name=Tommy-gun"));
+  return SeriousEngine::CString("Tommy-gun");
 }
 
 
