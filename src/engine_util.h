@@ -3,18 +3,14 @@
 #pragma once
 #include <windows.h>
 #include "util.h"
+#include <dbghelp.h>
 
 // PE TimeDateStamp of the supported build (checked at startup).
 #define SAM2GAME_TIMESTAMP 1772656946u
 #define ENGINE_TIMESTAMP   1772429639u
 
-// These correspond to the locations of the memory addresses that the game looks at when getting the weapon's name
-// as a string
-#define UZI_NAME_PUSHED_LOCATION 0x1734c6
-#define SHOTGUN_NAME_PUSHED_LOCATION 0x15c6c6
-
 struct Engine {
-  void *hCore, *hEngine, *hGame;
+  HMODULE hCore, hEngine, hGame;
 
   // This is the base address for where the Sam2Game module is held in memory. Use this base plus an offset to get
   // anywhere in the file
@@ -23,10 +19,9 @@ struct Engine {
   // Updated in EngineResolve to contain the memory addresses of the functions which can then be used for hooking
   // Function attributes were determined through analysis with Ghidra
   void (__thiscall* get_grenade_item_count);
-  void (__thiscall* double_weapon_default_flags);
-  void (__thiscall* can_recieve_health);
-  void (__thiscall* can_recieve_armor);
-  void (__cdecl *conLogF)(const char *fmt, ...);
+
+  void (__thiscall* can_receive_health);
+  void (__thiscall* can_receive_armor);
 
   void (__thiscall *on_picked_health);
   void (__thiscall *on_picked_armor);

@@ -1,22 +1,30 @@
+#include "Sam2Game.h"
 #include "engine_util.h"
 #include "hook.h"
 #include "util.h"
 
-static const char* single_shotgun_name = "Single Shotgun";
-static const char* tommygun_name = "Tommygun";
-
-typedef int(__thiscall *original_check_health_and_armor)(void* self, long amount, int unknown);
-
-
 long __thiscall hand_gren_pickup_amount_new(void *item) {
   return 3;
 }
+
+
+SeriousEngine::CString __thiscall get_shotgun_name_new(SeriousEngine::CAutoShotgunItemEntity* this_entity) {
+  return SeriousEngine::CString(SeriousEngine::strTranslate("ETRSUziItem.Name=Single Shotgun"));
+}
+
+SeriousEngine::CString __thiscall get_uzi_name_new(SeriousEngine::CUziItemEntity* this_entity) {
+  return SeriousEngine::CString(SeriousEngine::strTranslate("ETRSUziItem.Name=Tommy-gun"));
+}
+
+
 
 // The original return value was 0x1010, which acted as a bitmask which checked for both pistols and uzis
 // Returning 0x1000 makes it so only pistols are dual-wielded
 u32 double_weapon_flags_new(void){
   return 0x1000;
 }
+
+
 
 int checkPickup(void* this_entity, long pickup_amount, int amount_offset, 
   int overcharge_low, int overcharge_high){
@@ -43,10 +51,12 @@ int checkPickup(void* this_entity, long pickup_amount, int amount_offset,
   return 0;
 }
 
-  
-int __thiscall canRecieveHealth_New(void* this_entity, long pickup_amount, int unknown){
-  u8 *b = game_engine.gameBase;
-  auto original_func = reinterpret_cast<original_check_health_and_armor>(b + 0x07f580);
+
+
+typedef int(__thiscall *original_check_health_and_armor)(void* self, long amount, int unknown);
+
+int __thiscall canReceiveHealth_New(void* this_entity, long pickup_amount, int unknown){
+  auto original_func = reinterpret_cast<original_check_health_and_armor>(game_engine.can_receive_health);
 
   int valid = original_func(this_entity, pickup_amount, unknown);
   int valid_with_cap = checkPickup(this_entity, pickup_amount, 0x488, 5, 100);
@@ -55,9 +65,8 @@ int __thiscall canRecieveHealth_New(void* this_entity, long pickup_amount, int u
 }
 
 
-int __thiscall canRecieveArmor_New(void* this_entity, long pickup_amount, int unknown){
-  u8 *b = game_engine.gameBase;
-  auto original_func = reinterpret_cast<original_check_health_and_armor>(b + 0x07f670);
+int __thiscall canReceiveArmor_New(void* this_entity, long pickup_amount, int unknown){
+  auto original_func = reinterpret_cast<original_check_health_and_armor>(game_engine.can_receive_armor);
 
   int valid = original_func(this_entity, pickup_amount, unknown);
   int valid_with_cap = checkPickup(this_entity, pickup_amount, 0x48c, 5, 101);
@@ -70,20 +79,30 @@ int __thiscall canRecieveArmor_New(void* this_entity, long pickup_amount, int un
 
 
 
-bool InjectGame(void) {
-  u8 *b = game_engine.gameBase;
-
+bool InjectGame() {
   // Example of Hooking functions
 
-  // These two hooks get the original functions address by using getProcAddress and saving that address to a value
+  // These three hooks get the original functions address by using getProcAddress and saving that address to a value
   // in the Engine struct instance, game_engine.
   void* hand_grenade_pickup = (game_engine.get_grenade_item_count);
 
   HookFunction(hand_grenade_pickup, &hand_gren_pickup_amount_new);
 
+  void* uzi_name = (void *) ((u32)game_engine.get_uzi_name);
 
-  void* double_weapons = (game_engine.double_weapon_default_flags);
-  
+  HookFunction(uzi_name, &get_uzi_name_new);
+
+
+  void* shotgun_name = (void *) ((u32)game_engine.get_auto_shotgun_name);
+
+  HookFunction(shotgun_name, &get_shotgun_name_new);
+
+
+
+  // Because this is a basic static function in Sam2Game.dll, it's trivial to
+  // just bring over its address as below instead of using 'GetProcAddress'
+  void* double_weapons = &SeriousEngine::samGetDefaultDoubleWeaponFlags;
+
   HookFunction(double_weapons, &double_weapon_flags_new);
 
 
@@ -93,32 +112,12 @@ bool InjectGame(void) {
   // This is good for when you want to run the original function plus some extra logic
   void* get_health = (void *) ((int)game_engine.on_picked_health + 0x28);
 
-  ReplaceFunctionCallRelativePosition_u32(get_health, (u32)&canRecieveHealth_New);
+  ReplaceFunctionCallRelativePosition_u32(get_health, (u32)&canReceiveHealth_New);
   
 
   void* get_armor = (void *) ((int)game_engine.on_picked_armor + 0x28);
 
-  ReplaceFunctionCallRelativePosition_u32(get_armor, (u32)&canRecieveArmor_New);
+  ReplaceFunctionCallRelativePosition_u32(get_armor, (u32)&canReceiveArmor_New);
 
-
-
-  // Because we are changing a specific set of bytes in the module rather than hooking a function, you may
-  // prefer to use gameBase plus an offset here
-  // Either method works, you can choose what you'd rather do
-  void* uzi_name = (void *) ((u32)game_engine.get_uzi_name + 6);
-  
-  u32 new_uzi_name = (u32)tommygun_name;
-
-  OverwriteMemory_u32(uzi_name, new_uzi_name);
-
-
-
-
-  void* shotgun_name = (void *) ((u32)game_engine.get_auto_shotgun_name + 6);
-  
-  u32 new_shotgun_name = (u32)single_shotgun_name;
-
-  OverwriteMemory_u32(shotgun_name, new_shotgun_name);
-  
   return true;
 }

@@ -26,7 +26,7 @@ void LogInit(void *hModule, const char* filename) {
   if (h != INVALID_HANDLE_VALUE) { CloseHandle(h); g_logOk = 1; }
 }
 
-// Engine console hook-up (set by engine.cpp once symbols are resolved).
+// Engine console hook-up
 void (*g_consoleSink)(const char *line) = 0;
 
 void Log(const char *fmt, ...) {

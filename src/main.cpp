@@ -4,7 +4,7 @@
 #include "engine_util.h"
 #include "util.h"
 #include <windows.h>
-#include "Core.h"
+#include "Sam2Game.h"
 #include <new>
 bool InjectGame(void);
 
@@ -46,6 +46,7 @@ extern "C" __declspec(dllexport) void __cdecl ASS2R_Startup_t(SeriousEngine::CRe
 
   LogInit(g_hModule, "ASS2R_Debug.log");
   Log("ASS2R " __DATE__ " " __TIME__ " starting");
+
 
 
   // Always register the beacon first: without it the engine refuses the module at startup,

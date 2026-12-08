@@ -7,6 +7,7 @@ namespace SeriousEngine
 	// Put Static Function and Class Declarations Here
 	DLLIMPORT void conLogF(char*, ...);
 	DLLIMPORT void* memNewRC_internal(long, class CDataType*);
+	DLLIMPORT char const* strTranslate(const char*);
 
 
 // Example of trying to declare classes here
@@ -72,5 +73,15 @@ public:
 	void RegisterModuleResource(long, const char*, CResource*);
 
 	int unknown_padding[17];
+};
+
+class CString {
+public:
+	CString();
+	explicit CString(long);
+	explicit CString(const char*);
+	CString(char, long);
+	CString(const char*, long);
+	CString(const CString&);
 };
 }

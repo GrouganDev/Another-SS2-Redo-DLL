@@ -6,3 +6,4 @@ make_dll.sh
 make_dll_32.sh
 make_dll_32_clean.sh
 src/Makefile
+src/ldisasm.h

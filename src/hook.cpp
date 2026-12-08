@@ -1,5 +1,4 @@
 #include "hook.h"
-#include "util.h"
 
 void HookFunction(void* original_function_location, void* hook_func){
   // Write a jump command to the beginning of the function

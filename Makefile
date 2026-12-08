@@ -20,7 +20,8 @@ ifeq ($(OS),Windows_NT)
     WINLIBS := $(MSVC)/lib/x86/vcruntime.lib \
     		   $(SDK)/Lib/$(SDKVER)/ucrt/x86/ucrt.lib \
     		   $(SDK)/Lib/$(SDKVER)/um/x86/kernel32.lib \
-    		   $(SDK)/Lib/$(SDKVER)/um/x86/user32.lib
+    		   $(SDK)/Lib/$(SDKVER)/um/x86/user32.lib \
+    		   $(SDK)/Lib/$(SDKVER)/um/x86/dbghelp.lib
 
     CXXPATHS := $(MSVC)/include \
     			$(SDK)/Include/$(SDKVER)/ucrt \
@@ -44,7 +45,8 @@ else
 				$(XWIN)/crt/lib/x86/vcruntime.lib \
 				$(XWIN)/sdk/lib/um/x86/kernel32.lib \
 				$(XWIN)/sdk/lib/um/x86/user32.lib \
-				$(XWIN)/sdk/lib/um/x86/uuid.lib
+				$(XWIN)/sdk/lib/um/x86/uuid.lib \
+				$(XWIN)/sdk/lib/um/x86/dbghelp.lib
 
     CXXPATHS := $(XWIN)/crt/include \
 				$(XWIN)/sdk/include/ucrt \
@@ -67,7 +69,7 @@ OBJ  := $(OUT)/obj
 
 GAMELIBS := lib/Core.lib \
 			lib/Engine.lib \
-			lib/Sam2Game.lib
+			lib/Sam2Game.lib \
 
 # Change the name of your module file HERE
 DLL  := $(OUT)/Bin/ASS2R.dll
