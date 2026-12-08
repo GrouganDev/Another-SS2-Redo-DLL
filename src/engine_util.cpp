@@ -32,8 +32,8 @@ bool EngineResolve() {
 
   
   game_engine.gameBase = (u8 *)game_engine.hGame;
-  u32 tsGame = GetTimestampForLoadedLibrary(HMODULE(game_engine.hGame)),
-  tsEng = GetTimestampForLoadedLibrary((HMODULE)game_engine.hEngine);
+  u32 tsGame = GetTimestampForLoadedLibrary(game_engine.hGame),
+  tsEng = GetTimestampForLoadedLibrary(game_engine.hEngine);
   Log("Sam2Game.dll at %x (timestamp %u), Engine.dll timestamp %u", (u32)game_engine.gameBase, tsGame, tsEng);
   if (tsGame != SAM2GAME_TIMESTAMP || tsEng != ENGINE_TIMESTAMP) {
     Log("ERROR: unsupported game build (expected Sam2Game %u / Engine %u). Mod disabled.",
