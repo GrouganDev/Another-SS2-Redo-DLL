@@ -14,8 +14,8 @@ ifeq ($(OS),Windows_NT)
     # Default: "C:\Program Files (x86)\Windows Kits\10"
     SDK  := C:/PROGRA~2/WI3CF2~1\10
 
-    # Version number found in "Windows Kits/10/Lib"
     SDKVER := 10.0.26100.0
+    SDKVER := 10.0.22621.0
 
     WINLIBS := $(MSVC)/lib/x86/vcruntime.lib \
     		   $(SDK)/Lib/$(SDKVER)/ucrt/x86/ucrt.lib \
@@ -65,8 +65,6 @@ endif
 OUT  := out
 OBJ  := $(OUT)/obj
 
-
-
 GAMELIBS := lib/Core.lib \
 			lib/Engine.lib \
 			lib/Sam2Game.lib \
@@ -75,7 +73,7 @@ GAMELIBS := lib/Core.lib \
 DLL  := $(OUT)/Bin/ASS2R.dll
 
 SRCS := $(wildcard src/*.cpp)
-HDRS := $(wildcard src/*.h)
+HDRS := $(wildcard src/*.h) $(wildcard src/thirdparty/*.h)
 OBJS := $(SRCS:src/%.cpp=$(OBJ)/%.obj)
 
 
@@ -88,7 +86,7 @@ CXXFLAGS := --target=i686-pc-windows-msvc -O2 -msse2 -fms-extensions \
             -fno-exceptions -fno-rtti -fno-stack-protector -mno-stack-arg-probe \
             -Wall -Wno-unused-function -Wno-missing-braces
 
-CXXFLAGS += -I./lib
+CXXFLAGS += -I./lib -I./src/thirdparty
 
 
 
