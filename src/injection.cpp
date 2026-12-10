@@ -55,27 +55,29 @@ int checkPickup(void* this_entity, long pickup_amount, int amount_offset,
 
 typedef int(__thiscall *original_check_health_and_armor)(void* self, long amount, int unknown);
 
+
 int __thiscall canReceiveHealth_New(void* this_entity, long pickup_amount, int unknown){
-  auto original_func = reinterpret_cast<original_check_health_and_armor>(game_engine.can_receive_health);
+  auto original_func = GetOriginal<original_check_health_and_armor>(game_engine.can_receive_health);
 
   int valid = original_func(this_entity, pickup_amount, unknown);
   int valid_with_cap = checkPickup(this_entity, pickup_amount, 0x488, 5, 100);
+
+  free(original_func);
 
   return valid && valid_with_cap;
 }
 
 
 int __thiscall canReceiveArmor_New(void* this_entity, long pickup_amount, int unknown){
-  auto original_func = reinterpret_cast<original_check_health_and_armor>(game_engine.can_receive_armor);
+  auto original_func = GetOriginal<original_check_health_and_armor>(game_engine.can_receive_armor);
 
   int valid = original_func(this_entity, pickup_amount, unknown);
   int valid_with_cap = checkPickup(this_entity, pickup_amount, 0x48c, 5, 101);
 
+  free(original_func);
+
   return valid && valid_with_cap;
 }
-
-
-
 
 
 
@@ -106,18 +108,17 @@ bool InjectGame() {
   HookFunction(double_weapons, &double_weapon_flags_new);
 
 
+
+
+  // These two functions also use hooking but also take advantage of trampolines to call the original function
+  void* get_health = (void *) (game_engine.can_receive_health);
+
+  HookFunction(get_health, &canReceiveHealth_New);
   
-  // These two hooks instead replace the offset of whatever function was calling it, allowing for our own code to run
-  // while not changing the original function that we wished to use
-  // This is good for when you want to run the original function plus some extra logic
-  void* get_health = (void *) ((int)game_engine.on_picked_health + 0x28);
 
-  ReplaceFunctionCallRelativePosition_u32(get_health, (u32)&canReceiveHealth_New);
-  
+  void* get_armor = (void *) (game_engine.can_receive_armor);
 
-  void* get_armor = (void *) ((int)game_engine.on_picked_armor + 0x28);
-
-  ReplaceFunctionCallRelativePosition_u32(get_armor, (u32)&canReceiveArmor_New);
+  HookFunction(get_armor, &canReceiveArmor_New);
 
   return true;
 }

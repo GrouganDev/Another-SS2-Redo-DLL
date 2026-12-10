@@ -6,6 +6,7 @@
 #include <windows.h>
 #include "Sam2Game.h"
 #include <new>
+#include "hook.h"
 bool InjectGame(void);
 
 static void *g_hModule;
@@ -74,6 +75,16 @@ extern "C" __declspec(dllexport) void __cdecl ASS2R_Startup_t(SeriousEngine::CRe
 // Replace 'ASS2R' with whatever the name of your module is
 extern "C" __declspec(dllexport) void __cdecl ASS2R_Cleanup(SeriousEngine::CResourceFile *resourceFile) {
   (void)resourceFile;
+
+  for (int i = 0; i < Trampoline::NumHooks; ++i) {
+    free(Trampoline::InstructionReserve[i]);
+  }
+
+
+  free(Trampoline::InstructionReserve);
+  free(Trampoline::FunctionAddresses);
+
+
   Log("ASS2R cleanup");
 }
 

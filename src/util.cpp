@@ -1,5 +1,6 @@
 #include "util.h"
 #include <stdarg.h>
+#include <stdio.h>
 
 // ---------------------------------------------------------------------------------------------
 static char g_dllDir[300];
@@ -34,11 +35,8 @@ void Log(const char *fmt, ...) {
   char line[1100];
   va_list ap;
   va_start(ap, fmt);
-  // Forward up to 12 dword args to wsprintfA (all our arguments are ints or pointers).
-  u32 a[12];
-  for (int i = 0; i < 12; i++) a[i] = va_arg(ap, u32);
+  vsnprintf(msg, sizeof(msg), fmt, ap);
   va_end(ap);
-  wsprintfA(msg, fmt, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11]);
   SYSTEMTIME st;
   GetLocalTime(&st);
   wsprintfA(line, "[%02d:%02d:%02d.%03d] %s\r\n", st.wHour, st.wMinute, st.wSecond,
