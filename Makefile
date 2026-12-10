@@ -14,14 +14,15 @@ ifeq ($(OS),Windows_NT)
     # Default: "C:\Program Files (x86)\Windows Kits\10"
     SDK  := C:/PROGRA~2/WI3CF2~1\10
 
-    SDKVER := 10.0.26100.0
+    # Version number found in "C:\Program Files (x86)\Windows Kits\10\Lib"
     SDKVER := 10.0.22621.0
 
     WINLIBS := $(MSVC)/lib/x86/vcruntime.lib \
     		   $(SDK)/Lib/$(SDKVER)/ucrt/x86/ucrt.lib \
     		   $(SDK)/Lib/$(SDKVER)/um/x86/kernel32.lib \
     		   $(SDK)/Lib/$(SDKVER)/um/x86/user32.lib \
-    		   $(SDK)/Lib/$(SDKVER)/um/x86/dbghelp.lib
+    		   $(SDK)/Lib/$(SDKVER)/um/x86/dbghelp.lib \
+			   $(SDK)/Lib/$(SDKVER)/um/x86/uuid.lib
 
     CXXPATHS := $(MSVC)/include \
     			$(SDK)/Include/$(SDKVER)/ucrt \
