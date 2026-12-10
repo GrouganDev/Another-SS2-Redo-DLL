@@ -15,7 +15,6 @@ ifeq ($(OS),Windows_NT)
     SDK  := C:/PROGRA~2/WI3CF2~1\10
 
     SDKVER := 10.0.26100.0
-    SDKVER := 10.0.22621.0
 
     WINLIBS := $(MSVC)/lib/x86/vcruntime.lib \
     		   $(SDK)/Lib/$(SDKVER)/ucrt/x86/ucrt.lib \
