@@ -15,6 +15,7 @@ struct Engine {
   // This is the base address for where the Sam2Game module is held in memory. Use this base plus an offset to get
   // anywhere in the file
   u8   *gameBase;
+  size_t gameSize;
 
   // Updated in EngineResolve to contain the memory addresses of the functions which can then be used for hooking
   // Function attributes were determined through analysis with Ghidra

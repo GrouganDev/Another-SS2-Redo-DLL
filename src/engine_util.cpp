@@ -1,6 +1,7 @@
 #include "engine_util.h"
 #include "util.h"
 #include "Core.h"
+#include <Psapi.h>
 
 Engine game_engine;
 
@@ -29,6 +30,13 @@ bool EngineResolve() {
         (u32)game_engine.hEngine, (u32)game_engine.hGame);
     return false;
   }
+
+
+  MODULEINFO info = {};
+
+  GetModuleInformation(GetCurrentProcess(), game_engine.hGame, &info, sizeof(info));
+
+  game_engine.gameSize = info.SizeOfImage;
 
   
   game_engine.gameBase = (u8 *)game_engine.hGame;

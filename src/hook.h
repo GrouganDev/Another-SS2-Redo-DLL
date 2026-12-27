@@ -39,6 +39,9 @@ u16 OverwriteMemory_u16(void* location, u16 bytes);
 u8 OverwriteMemory_u8(void* location, u8 bytes);
 
 
+void* FindPattern(void* base, size_t module_size, size_t sequence_size, u8* bytes);
+
+
 // Returns a dynamically allocated array which conatins the first 'hook_size' bytes from the original function before a trampoline
 // back to the original function's position
 

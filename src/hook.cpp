@@ -146,3 +146,21 @@ u8 OverwriteMemory_u8(void* location, u8 bytes){
 
   return old_byte;
 }
+
+void* FindPattern(void* base, size_t module_size, size_t sequence_size, u8* bytes){
+  for(size_t i = 0; i < + module_size - sequence_size; i++){
+    bool found = true;
+
+    size_t index = (size_t)base + i;
+
+    for(int j = 0; j < sequence_size && found; j++){
+      found = ( (*(u8*)(index + j)) == *(bytes + j));
+    }
+
+    if(found){
+      return (void*)index;
+    } 
+  }
+
+  return nullptr;
+}

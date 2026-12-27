@@ -7,6 +7,7 @@
 #include "Sam2Game.h"
 #include <new>
 #include "hook.h"
+
 bool InjectGame(void);
 
 static void *g_hModule;
@@ -95,5 +96,6 @@ extern "C" int __stdcall _DllMainCRTStartup(void *hinst, u32 reason, void *reser
 
   // Check to see if the dll is being attatched to our game and update g_hModule to our HINSTANCE for later use
   if (reason == 1 /*DLL_PROCESS_ATTACH*/) g_hModule = hinst;
+
   return 1;
 }

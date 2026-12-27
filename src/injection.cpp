@@ -120,5 +120,18 @@ bool InjectGame() {
 
   HookFunction(get_armor, &canReceiveArmor_New);
 
+
+
+  // Finding this specific pattern of bytes in memory which corresponds to opcodes calling 
+  // SeriousEngine::gfxLimitFrameRate(0x21) to give it a parameter of 0 instead
+
+  // Done this way instead of through normal hooking because the function which performs this call
+  // is not exported and thus its memory address cannot be obtained in the same way
+  u8 menu_fps_bytes[6] = {0x83, 0xEC, 0x1C, 0x56, 0x6A, 0x21};
+
+  void* menu_init_fps = FindPattern(game_engine.gameBase, game_engine.gameSize, 6, menu_fps_bytes);
+
+  OverwriteMemory_u8((void*)((u32)menu_init_fps + 5), 0);
+
   return true;
 }
