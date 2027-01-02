@@ -67,5 +67,9 @@ bool EngineResolve() {
   game_engine.get_auto_shotgun_name = Sym(G, "Sam2Game", "?GetName@CAutoShotgunItemEntity@SeriousEngine@@UAE?AVCString@2@XZ");
   game_engine.get_uzi_name = Sym(G, "Sam2Game", "?GetName@CUziItemEntity@SeriousEngine@@UAE?AVCString@2@XZ");
 
+  game_engine.get_fov = Sym(G, "Sam2Game", "?GetFOVMultiplier@CPlayerPuppetEntity@SeriousEngine@@UAEMXZ");
+
+  game_engine.get_powerup_active = Sym(G, "Sam2Game", "?IsPowerUpActive@CPlayerPuppetEntity@SeriousEngine@@QAEHW4PowerUpIndex@2@@Z");
+
   return true;
 }

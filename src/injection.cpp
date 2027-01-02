@@ -68,6 +68,15 @@ int __thiscall canReceiveHealth_New(void* this_entity, long pickup_amount, int u
 }
 
 
+typedef int(__thiscall *powerup_check)(void* this_player, int index);
+
+float __thiscall GetFOV_New(void* this_entity){
+  auto active_speed = (powerup_check)game_engine.get_powerup_active;
+  float multi = active_speed(this_entity, 1) ? 1.3 : 1.0;
+
+  return *(float *)((u32)this_entity + 0x858) * multi;
+}
+
 int __thiscall canReceiveArmor_New(void* this_entity, long pickup_amount, int unknown){
   auto original_func = GetOriginal<original_check_health_and_armor>(game_engine.can_receive_armor);
 
@@ -78,6 +87,8 @@ int __thiscall canReceiveArmor_New(void* this_entity, long pickup_amount, int un
 
   return valid && valid_with_cap;
 }
+
+
 
 
 
@@ -120,6 +131,10 @@ bool InjectGame() {
 
   HookFunction(get_armor, &canReceiveArmor_New);
 
+
+  void* get_fov = (void *) (game_engine.get_fov);
+
+  HookFunction(get_fov, &GetFOV_New);
 
 
   // Finding this specific pattern of bytes in memory which corresponds to opcodes calling 

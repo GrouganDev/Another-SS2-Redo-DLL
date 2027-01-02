@@ -4,11 +4,13 @@
 namespace SeriousEngine
 {
 	enum WeaponFlags;
+	enum PowerUpIndex;
 	// Put Static Function and Class Declarations Here
 	DLLIMPORT WeaponFlags samGetDefaultDoubleWeaponFlags();
 
 class CAutoShotgunItemEntity;
 class CUziItemEntity;
+class CPlayerPuppetEntity;
 
 
 /*

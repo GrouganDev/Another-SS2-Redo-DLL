@@ -29,6 +29,9 @@ struct Engine {
 
   void (__thiscall *get_auto_shotgun_name);
   void (__thiscall *get_uzi_name);
+
+  void (__thiscall *get_fov);
+  void (__thiscall *get_powerup_active);
 };
 extern Engine game_engine;
 
